@@ -1,0 +1,249 @@
+\documentclass[%
+ aip,
+ amsmath,amssymb,
+ reprint, % remove this for single-column layout
+]{revtex4-2}
+\makeatletter
+\renewcommand{\fnum@figure}{\textbf{Fig.~\thefigure}}
+\renewcommand{\fnum@table}{\textbf{Table~\thetable}}
+\makeatother
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{dcolumn} 
+\usepackage{bm} 
+\usepackage{color}
+\usepackage{natbib}
+\usepackage{mathrsfs}
+\usepackage{geometry}
+\usepackage{longtable}
+\usepackage{ragged2e}
+
+\begin{document}
+
+\addtolength{\topmargin}{-5mm}    
+\addtolength{\textheight}{5mm}
+
+
+\addtolength{\textheight}{15mm}
+
+
+\title{Variational Monte-Carlo as a Groundstate Schrödinger Equation Solver}
+   
+\author{CID: 02278868}
+
+
+\date{\today}
+
+\begin{abstract}
+Groundstate solutions of quantum systems are often non-analytical and require investigation with computational methods. As the system's dimensionality increases, methods based on random sampling become increasingly efficient. In this report, a variational Monte-Carlo -based method is developed and investigated. A gradient descent minimisation algorithm is effective for problems of dimensionality $D<3$, above which which simulated annealing becomes more effective, performing $2$x better when computing the equilibrium bond length of the $6D$ H2 molecule. This work provides a powerful tool for the exploration of many-body quantum systems.
+\end{abstract}
+
+
+\maketitle
+
+
+\section{Introduction}
+
+The groundstate wavefunction $\psi_0$ of a quantum system contains information on both internal characteristics and external interactive behaviour of the system. For a wide range of many-body quantum systems, $\psi_0$ is a solution to the time-independent Schrödinger equation (TIDE) \cite{griffiths2018}
+\begin{equation}
+    {H} {\psi} = E {\psi}; \quad {H} = {T} + {V},
+\end{equation}
+which gives the lowest possible energy, E. For non-relitavistic systems, the kinetic energy ${T}$ involves a sum of second derivatives. Therefore, depending on the form of the potential energy ${V}$, this equation can be linear or non-linear, and solutions have dimensionality depending on the number of particles and dimensions being considered.
+
+For these problems, a trial groundstate wavefunction can be identified by observing the underlying physics, but for non-linear and high dimensional problems, exact solutions become increasingly harder to solve. In this report, a variational Monte-Carlo (VMC) approach to approximate groundstate solutions is implemented, where the energy of a trial solution is numerically calculated and iteratively minimised. The methods are investigated with the goal of scalability to high dimensional problems for which quadrature methods are unsuccessful. In Sec.~\ref{theory} the theory and numerical methodology behind VMC is presented, and 2 minimisation algorithms are put forward. These methods are investigated in Sec.~\ref{results} for quantum systems of increasing complexity, and the efficacy and considerations for VMC to approximate groundstate solutions are discussed.
+
+
+
+
+
+\section{Theory and Methodology}
+\label{theory}
+For a quantum system characterised by the Hamiltonian $H$, the energy expectation value associated with a given wavefunction $\psi(\vec{R}; \vec{\theta})$, parametrised by a set of parameters $\vec{\theta}$ and coordinates $\vec{R}$, is given \cite{notes}
+\begin{equation}
+    \langle{H}\rangle = \frac{\int d^D \vec{R} \,\,\,\psi^*(\vec{R}; \vec{\theta})H\psi(\vec{R}; \vec{\theta})}{\int d^D \vec{R} \,\,\,\psi^*(\vec{R}; \vec{\theta})\psi(\vec{R}; \vec{\theta})},
+    \label{expH}
+\end{equation}
+where the dimensionality $D$ is given by the product of the number of particles $n$ and spatial dimensions $d$. According to the variational principle of quantum mechanics\cite{griffiths2018}, the groundstate wavefunction of the quantum system $\psi_0$ can be approximated by finding the parameter set $\vec{\theta}$ that minimises $\langle{H}\rangle$ for a suitably chosen Ansatz $\psi(\vec{R}; \vec{\theta})$, whose form is typically motivated by the underlying physics. Computationally, this procedure requires repeatedly evaluating $\langle{H}\rangle$ over a range of $\vec{\theta}$. 
+
+VMC employs Monte Carlo integration to numerically compute Eq.~\ref{expH} whilst iteratively updating $\vec{\theta}$ to find $\psi_0$ \cite{foulkes2001}. 
+By rewriting Eq.~\ref{expH} in terms of the local energy
+\begin{equation}
+    \label{El}
+    E_l(\vec{R}; \vec{\theta}) = \frac{1}{\psi(\vec{R}; \vec{\theta})}H\psi(\vec{R}; \vec{\theta})
+\end{equation}
+and probability density function
+\begin{equation}
+    \label{rho}
+    \rho(\vec{R}; \vec{\theta}) = \frac{|\psi(\vec{R}; \vec{\theta})|^2}{\int d^D \vec{R} \,\,\,|\psi(\vec{R}; \vec{\theta})|^2},
+\end{equation}
+the energy expectation value $\langle{H}\rangle$ understood as the average local energy, $\int d^D\vec{R}\,\, \rho(\vec{R}; \vec{\theta})E_l(\vec{R}; \vec{\theta})$. For a sufficiently large number of points $\vec{R}^{(i)}$ randomly sampled with distribution $\rho(\vec{R})$,
+\begin{equation}
+    \label{aprox}
+     \langle{H}\rangle \approx \frac{1}{N_s}\sum_{i=1}^{N_s} E_l(\vec{R}^{(i)}; \vec{\theta})
+\end{equation}
+
+In this method, numerical calculations are done with $N_s$ random samples instead of a full $D$ dimensional grid of $N$ points. For grid-based quadrature methods, error scales as $\mathcal{O}(N^{-2/D})$, however Monte Carlo error scales as $\mathcal{O}(N_s^{-1/2})$, making it advantageous for high-dimensional systems. 
+
+
+\subsection{Numerical Derivative}
+\label{d}
+To evaluate the kinetic energy term of Eq.~\ref{El}, the second derivative of the wavefunction is computed numerically using the central difference scheme \cite{notes}. By considering the Taylor series of $\psi(x)$ at positions $x\pm h$, the second derivative may be approximated 
+\begin{equation}
+    \frac{d^2\psi(x)}{dx^2} \approx \frac{\psi(x+h)-2\psi(x)+\psi(x-h)}{h^2} + \mathcal{O}(h^2).
+\end{equation}
+The truncation error of this approximation scales as $\mathcal{O}(h^2)$ because the first neglected term in the Taylor expansion is proportional to $h^4$. Higher-order accuracy can be achieved by retaining more terms in the Taylor series, but this requires evaluating the wavefunction at additional points. In general, obtaining an $\mathcal{O}(h^n)$ scheme requires a sum involving $\psi(x)$, $\psi(x \pm h)$, $\dots$, $\psi(x \pm nh)$, increasing computational cost.
+
+
+\subsection{Random Sampling}
+
+To generate the random set $\vec{R}^{(i)}$ distributed according to Eq.~\ref{rho}, the Metropolis algorithm \cite{metropolis1953} compliments the physics of the problem, due to the smooth and strongly correlated nature of groundstate wavefunctions. These features make Metropolis sampling effective and computationally efficient for high-dimensional problems, and it is for lack of scalability that the initially-considered rejection method was rejected. The Metropolis algorithm is implemented as the folllowing:
+\\
+\\
+
+
+\textbf{1. Initialise uniformly spaced $\vec{R}^{(i)}_0$} with $N$ points between values $x^{(i)}_{\text{min}}$ and $x^{(i)}_{\text{max}}$.
+
+\textbf{2. Propose $\vec{R}^{(i)'} = \vec{R}^{(i)}_0 + \vec{\epsilon}^{(i)}$}, where $\vec{\epsilon}^{(i)}$ is normally distributed with width $\sigma_{\text{step}}$.
+
+\textbf{3. Accept and set $\vec{R}^{(i)'} := \vec{R}^{(i)}_0$} with probability $P = \text{min}\left( 1 \, , \rho(\vec{R}^{(i)'})/\rho(\vec{R}^{(i)}_0) \right) $. 
+
+By repeating for steps 2 and 3, and storing $n_\text{steps}$ steps of samples after an initial number of $n_b$ 'burn-in' steps, this alogrithm can be used to generate $N_s = Nn_\text{steps}$ samples for each component of $\vec{R}^{(i)}$.
+
+\subsection{Minimisation}
+
+With the numerical methods outlined to evaluate Eq.~\ref{aprox}, VMC is employed with the aim of minimising $\langle H \rangle$ with respect to $\vec{\theta}$. In this report, two methods of doing so are investigated; gradient descent \cite{ruder2016}, and simulated annealing \cite{kirkpatrick1983}.
+\\
+\\
+\textbf{Gradient Descent}
+
+Starting at an initial $\vec{\theta}_0$, the gradient with repsect to $\theta$ is numerically calculated using 
+\begin{equation}
+    \vec{\nabla}_{\theta_i} \langle H \rangle \approx \frac{2}{N_s} \sum_{i=1}^{N_s} \left( E_l(\vec{R^{(i)}})-\langle H \rangle \right)\frac{\vec{\nabla}_{\theta_i} \psi(\vec{R}^{(i)}; \vec{\theta}) }{\psi(\vec{R}^{(i)}; \vec{\theta})},
+\end{equation}
+
+where $\vec{\nabla}_{\theta_i} \psi(\vec{R}^{(i)}; \vec{\theta})$ is evaluated numerically [Sec.~\ref{d}]. The resulting gradient vector points in the direction of steepest descent and is used to update $\vec{\theta}_{n+1} = \vec{\theta}_{n} + \eta \vec{\nabla}_{\theta_i} \langle H \rangle$ with step size $\eta$. Each iteration steps $\vec{\theta}$ to a local minimum, and the algorithm stops when the difference between the corresponding energies $\langle H \rangle_{n+1} - \langle H \rangle_{n} < \xi$, where $\xi$ defines the convergence criterion. To ensure the gradient descent (GD) algorithm converges on the global minimum, it is important to make a good choice of $\vec{\theta}_0$.
+\\
+\\
+\textbf{Simulated Annealing}
+
+Simulated annealing (SA) optimises $\vec{\theta}$ by proposing random updates drawn from a normal distribution of width $\sigma_\text{SA}$. Lower-energy proposals are always accepted and higher-energy paramter sets are accepted with probability $e^{-\Delta E/T}$, where $T$ is an effective temperature which is attenuated by $\alpha$ on each iteration. This results in an initial high-$T$ regime where the algorithm explores the parameter space, followed by a low-temperature regime where $\langle H \rangle$ is minimised. Compared to GD, SA is less susceptible to local minima and sampling noise. However, it takes longer to converge due to the random proposal steps.
+
+
+\section{Implementation and Results}
+\label{results}
+The numerical derivative scheme discussed in Sec.~\ref{d} is tested by comparing numerical derivatives to analytical solutions across a range of step sizes $h$. Using 2nd, 4th, and 6th oder central difference schemes, the relative error $\epsilon$ is evaluated, as shown in Fig.~\ref{fig1:ddx}. For $h$ decreasing from $1$, $\epsilon$ scales as expected, and the higher order schemes achieve the lowest $\epsilon$. As $h$ decreases past an optimal value, $\epsilon$ is dominated by rounding error and increases. The $4$th-order central difference scheme is found to achieve a suitably low $\epsilon$ whilst rquiring less computation than higher order methods, and so is employed for the following experiments. For each problem, the optimal $h$ will differ from Fig.~\ref{fig1:ddx}, but it is assumed that variation will be small. 
+\begin{figure}[h!]
+  \includegraphics[width=\columnwidth]{figures/hscaling.pdf}
+  \caption{Error scaling for numerical second derivative computed with a central difference scheme. The numerical second derivative of $\sin{x}$ is compared to the analytical value at $x=1$. For all orders, truncation error decreases with $h$ and rounding error dominates at low $h$.}%
+  \label{fig1:ddx}
+\end{figure}
+
+
+\subsection{Quantum Harmonic Oscillator}
+
+The 1D quantum harmonic oscillator (QHO) provides a simple analytical test case of methodology presented in Sec.~\ref{theory} to evaluate Eq.~\ref{aprox} \cite{griffiths2018}. A~QHO of strength $\omega$ is characterised for a particle of mass $m$ with $H = \frac{\hbar^2}{2m}\frac{d^2}{dx^2} + \frac 12 m \omega^2 x^2$. Whilst constants such as the mass $m$, and reduced Planck constant $\hbar$ give physical meaning, the underlying physics does not depend on these values. In fact, it is advantageous for numerical calculation to work with a dimensionless $H$ such that most values will be close to unity, minimising rounding error. By taking $\tilde{x} = \sqrt{\frac{m \omega}{\hbar}}x$, we may rewrite the dimensionless TIDE as
+\begin{equation}
+ -\frac 12 \frac{d^2}{d\tilde{x}^2} + \frac 12 \tilde{x}^2 \psi(\tilde{x}) = \tilde{E} \psi(\tilde{x})
+\end{equation}
+where we work with dimensionless energy $\tilde{E}$, which is scaled in units of $\hbar \omega$, $\tilde{E} = \frac{E}{\hbar \omega}$. For the rest of this work, $x, E$ refer to the dimensionless variables. Using the exact eigenfunction solution for the $n$th energy eigenstate in terms of the Hermite polynomial $\mathcal{H}_n$, $\psi_n(x) = \mathcal{H}_n(x)e^{-x^2/2}$, we apply Eq.~\ref{aprox} to calculate the energies, using monte carlo integration with randomly sampled points $\{ \vec{R}^i \}$ using Monte-Carlo sampling. The sampled wavefunctions are compared to the analytical expectation $\psi_n$, and the numerically calculated energies are displayed in Fig.~\ref{QHO}.
+
+
+
+
+\begin{figure}
+  \includegraphics[width=\columnwidth]{figures/QHO.pdf}
+  \caption{QHO energy $E_n$ computed using Eq.~\ref{aprox} with random sampling (blue) compared with analytical expectation (red) for a range of $n$. Numerical methods match expectation with negligible error. The right inset shows Metropolis-based sampling (blue) for $3$ QHO wavefunctions, where the sampled distributions match expectation (red). For each $n$, $10^5$ samples are generated with $n_b=100$ and $\sigma_\text{step} = 1.0$, however the sample distribution has little dependence on $\sigma_\text{step}$.}%
+  \label{QHO}
+\end{figure}
+
+\subsection{Hydrogen Atom}
+
+To investigate the efficacy of VMC, it is applied to numerically determine the groundstate of hydrogen. Under the Born-Oppenheimer approximation \cite{foot2005}, the dimensionless Hamiltonian for this system is 
+    $H = -\frac 12 \left( \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} +  \frac{\partial^2}{\partial z^2} \right) - \frac{1}{r}$,
+with $r = \sqrt{x^2 + y^2 +z^2}$. Using the spherical symmetry of the problem, and the condition that the wavefunction is bounded, the trial solution $\psi(r; \theta) = e^{-\theta r}$ is proposed \cite{notes}. The partial second derivatives in $H$ are calculated numerically, and validated similarly to Fig.~\ref{fig1:ddx}. 
+\begin{figure}[h]
+  \includegraphics[width=\columnwidth]{figures/hydrogen.pdf}
+  \caption{$E$ and $\theta$ trajectories for GD (left) and SA (right) are compared to analytical expectations (black dotted lines). The initial $\theta$ is randomly chosen, and for both algorithms $(10^5)^3$ random samples are used. For GD, $\eta = 0.1$, and for SA, $T = 2.0$, $\sigma_\text{SA}=0.5$.  For both algorithms, convergence depends strongly on the paramters selected, however if the minimisation converges, the final result is not significantly dependent to the parameters. SA achieves relative error $10^{-3}$ vs. the expectation, whilst GD achieves $10^{-5}$.}%
+  \label{hydrogen}
+\end{figure}
+
+The groundstate energy $E$ and $\theta$ are found using gradient descent and simulated annealing. Their trajectories are shown in Fig.~\ref{hydrogen}, where GD quickly converges, whilst SA exhibits an initial exploratory regime. Both methods converge to the analytical result. A cross section of the resulting grounstate $|\psi_0(r)|^2$ is shown in Fig.~\ref{wf}.
+
+\begin{figure}
+  \includegraphics[width=\columnwidth]{figures/metropolis_3D.png}
+  \caption{$x-y$ cross-section of randomly sampled $|\psi_0(r)|^2$ for hydrogen. This distribution is spherically symmetric, and a lineout in $x$ at $y=0$ (blue) is in good agreement with the expectation (red) above. This validates the Metropolis-based random sampling in 3D. $(10^7)^3$ samples are generated with $n_b = 500$ and $\sigma_\text{step} = 0.5$. These values are selected based on the investigation in Fig.~\ref{QHO}.}%
+  \label{wf}
+\end{figure}
+
+Note that both SA and GD depend on a number of parameters. The initial $\theta_0$ is randomly chosen between $0$ and $2$ to ensure the minimisation methods have large convergence volumes in parameter space. For SA, convergence is also strongly dependent on the step size $\sigma_{\text{SA}}$. This is selected such that the minimisation converges. For values too large, the algorithm tends to $-\infty$. The step size $\eta$ for GD minimisation is selected such that the algorithm converges for $\xi = 1\times 10^{-3}$.
+
+
+
+
+
+\subsection{H2 Molecule}
+The VMC methods are tested for a problem of higher dimensionality; the H2 molecule, using the dimensionless Hamiltonian \cite{notes}
+\begin{multline}
+    H = -\frac 12 \sum_{i=1}^{2}\left( \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + \frac{\partial^2}{\partial z^2}  \right)
+    \\
+     - \sum_{i=1}^2\sum_{j=1}^2 \frac{1}{|\vec{r_i} - \vec{q_j}|} + \frac{1}{|\vec{r_1} - \vec{r_2}|} + \frac{1}{|\vec{q_1}-\vec{q_2}|},
+\end{multline}
+and the trial wavefunction 
+\begin{multline}
+\psi(\vec{r_1}, \vec{r_2}; \vec{\theta}) =
+\left[ e^{-\theta_1 (|\vec{r}_1 - \vec{q}_1| + |\vec{r}_2 - \vec{q}_2|)}
+\right. \\
+\left.
++ e^{-\theta_1 (|\vec{r}_1 - \vec{q}_2| + |\vec{r}_2 - \vec{q}_1|)}  \vphantom{e^{-\theta_1 (|\vec{r}_1 - \vec{q}_1| + |\vec{r}_2 - \vec{q}_2|)}} 
+\right] e^{-\frac{\theta_2}{1 + \theta_3 r_{12}}}.
+\end{multline}
+where $\vec{\theta}$ is 3D, the random samples $\vec{R}^{(i)} = \{ \vec{r_1}^{(i)}, \vec{r_2}^{(i)} \}$, and $\vec{q}_i$ are the nuclei positions, separated by a distance $R$. By performing VMC for a range of $R$, the Morse potential \cite{morse1929} can be numerically recovered. Results for simulated annealing and gradient descent are compared to the expectation in Fig.~\ref{morse}, and numerical Morse potential parameters are extracted for each minimisation method and shown in Table~\ref{table}. A cross section of the resulting VMC-computed grounstate $|\psi_0(\vec{R}^{(i)})|^2$ is shown in Fig.~\ref{morse} for $R = R_e$. 
+
+\begin{table}[h!]
+\centering
+\caption{Morse potential parameters (Dissociation energy $D_e$, width parameter $a$, equilibrium bond length $R_e$, and hydrogenic groundstate energy $E_H$) for experiment (Exp), gradient descent (GD), and simulated annealing (SA).}
+\begin{tabular}{lcccc}
+\hline
+Method & $D_e$ & $a$ & $R_e$ & $E_H$ \\
+\hline
+Exp & 0.17 & 1.00 & 1.40 & -0.50 \\
+GD  & 0.14 & 1.25 & 1.44 & -0.50 \\
+SA  & 0.12 & 1.04 & 1.38 & -0.48 \\
+\hline
+\end{tabular}
+\label{table}
+\end{table}
+
+On average, GD has much smaller uncertainty than SA, however, for certain points error is large, indicating runs where the algorithm converged on a local minimum that was not the global minimum. Whilst uncertainty for SA is larger than GD, it is more uniform, indicating that SA is more consistent and less dependent on the starting paramter set. For all $R$, both methods return energies larger than the expected minimum. This can be expected from minisation algorithms since numerical error and finite step sizes prevent them from reaching the true minimum. Despite this, the approximated Morse parameters for both methods exhibit errors of $\sim 5\% $. On average, SA outperforms GD, highlighting its peformance for higher dimensional problems, where the parameter space is more complex and local minima are more prevalent.
+
+\begin{figure}[h]
+  \includegraphics[width=\columnwidth]{figures/h2_morse_fits.png}
+  \caption{Morse potential with experimentally determined parameters (red) compared to fitted paramters for SA (green) and GD (blue), shown in Table~\ref{table}. The $x-z$ cross-section of the H2 molecular wavefunction $|\psi_0(\vec{R}^{(i)})|^2$ is shown for $R=R_e$ (upper right). Error bars are found from the standard deviation of $10$ independent minimisation runs, for each of which $\vec{\theta_0}$ is selected randomly. For both algorithms, $(10^4)^6$ random samples are used with similar minimisation parameters as for Fig.~\ref{hydrogen}.}%
+  \label{morse}
+\end{figure}
+
+
+
+
+% \subsection{Many-Body Systems}
+
+% As discussed throughout this report, VMC using simulated annealing is increasingly effective for problems of higher dimensionality. To demonstrate this, we perform VMC on the N-body Born-Oppenheimer potential, which an analytical energy equation depending on $\vec{\theta}$ ONLY INCLUDE IF SPACE!
+
+
+\section{Conclusion and Outlook}
+
+Variational Monte Carlo (VMC) is implemented using numerical methods to minimise the energy of a quantum system described by the time-independent Schrödinger equation by varying parameters for a trial wavefunction, $\psi$. This outlines an effective method of approximating the groundstate of the system which is computationally inexpensive compared to quadrature methods, and scalable for high dimensional N-particle problems.
+
+The differential Hamiltonian operator is realised using a 4-th order central difference scheme, which is found to strike the best balance of computational cost and truncation error. $|\psi|^2$ is succesfully sampled using the Metropolis algorithm, demonstrated in Sec.~\ref{results}. To minimise the energy, gradient descent (GD) is compared to simulated annealing (SA). Both methods are succesfully demonstrated to evaluate the groundstate energy of hydrogen [Fig.~\ref{hydrogen}], and to determine the H2 equilibrium bond length [Fig.~\ref{morse}]. Whilst GD is found to converge quicker due to calculated steps in the direction of steepest energy decrease, it exhibits a strong dependence on the starting parameters. Whilst the systems analysed in this report have parameter spaces with large global minima, GD would perform poorly when scaling to high dimensional problems where the algorithm is at risk of converging on a local minimum. SA takes more steps to converge with the advantage of exploring a larger area of the parameter space, thus rendering it a safer general options where the parameter space topology is unknown. Due the large number of vectorial computations, SA could be effectively GPU-accelerated \cite{lsu4621}.
+
+As the dimensionality of the problems increased, both minimisation alogrithms became increasingly dependent on both the initial wavefunction parameters and algorithm parameters. In this report, these values are chosen based on knowledge of the analytical result, however in general, a more systematic approach should be applied to determining these paramters \cite{ruder2016, park1998systematic}. Additionally, it is apparent from Fig.~\ref{morse} that the minimisation algorithms consistently converge on values slightly larger than the analyitical energies. This is could be improved on by implementing adaptive step sizes, where close to the minimum, the parameter space is explored with finer resolution. This is, however, limited by numerical error. 
+
+In conclusion, VMC using the simulated annealing minimisation algorithm represents a powerful tool to probe quantum systems of high dimensionalilty. Especially for problems with uknown exact solutions, care should be taken to systematically chose algorithm paramters, and the underlying physics of the problem shouold be considered when choosing the starting paramters of the trial wavefunction. To minimise error on the approximated solution, high-order numerical methods should be implemented at the cost of computational expense. To extend this work, more sophisticated minimisation algorithms using adaptive step sizes should be investigated, and computational performance may be improved with GPU-based acceleration.
+
+\bibliography{refs}
+
+
+\end{document}

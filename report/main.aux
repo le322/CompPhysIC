@@ -1,0 +1,83 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{griffiths2018}
+\citation{notes}
+\citation{griffiths2018}
+\citation{foulkes2001}
+\newlabel{FirstPage}{{}{1}{}{section*.1}{}}
+\newlabel{FirstPage@cref}{{}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {title}{Variational Monte-Carlo as a Groundstate Schrödinger Equation Solver}{1}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {abstract}{Abstract}{1}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Theory and Methodology}{1}{section*.4}\protected@file@percent }
+\newlabel{theory}{{II}{1}{}{section*.4}{}}
+\newlabel{theory@cref}{{[section][2][]II}{[1][1][]1}{}{}{}}
+\newlabel{expH}{{2}{1}{}{equation.2}{}}
+\newlabel{expH@cref}{{[equation][2][]2}{[1][1][]1}{}{}{}}
+\newlabel{El}{{3}{1}{}{equation.3}{}}
+\newlabel{El@cref}{{[equation][3][]3}{[1][1][]1}{}{}{}}
+\newlabel{rho}{{4}{1}{}{equation.4}{}}
+\newlabel{rho@cref}{{[equation][4][]4}{[1][1][]1}{}{}{}}
+\citation{notes}
+\citation{metropolis1953}
+\citation{ruder2016}
+\citation{kirkpatrick1983}
+\newlabel{aprox}{{5}{2}{}{equation.5}{}}
+\newlabel{aprox@cref}{{[equation][5][]5}{[1][1][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}Numerical Derivative}{2}{section*.5}\protected@file@percent }
+\newlabel{d}{{II\,A}{2}{}{section*.5}{}}
+\newlabel{d@cref}{{[subsection][1][2]II\,A}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}Random Sampling}{2}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}Minimisation}{2}{section*.7}\protected@file@percent }
+\citation{griffiths2018}
+\citation{foot2005}
+\citation{notes}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Implementation and Results}{3}{section*.8}\protected@file@percent }
+\newlabel{results}{{III}{3}{}{section*.8}{}}
+\newlabel{results@cref}{{[section][3][]III}{[1][3][]3}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Error scaling for numerical second derivative computed with a central difference scheme. The numerical second derivative of $\sin {x}$ is compared to the analytical value at $x=1$. For all orders, truncation error decreases with $h$ and rounding error dominates at low $h$.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig1:ddx}{{1}{3}{Error scaling for numerical second derivative computed with a central difference scheme. The numerical second derivative of $\sin {x}$ is compared to the analytical value at $x=1$. For all orders, truncation error decreases with $h$ and rounding error dominates at low $h$}{figure.1}{}}
+\newlabel{fig1:ddx@cref}{{[figure][1][]1}{[1][3][]3}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces QHO energy $E_n$ computed using Eq.~\ref {aprox} with random sampling (blue) compared with analytical expectation (red) for a range of $n$. Numerical methods match expectation with negligible error. The right inset shows Metropolis-based sampling (blue) for $3$ QHO wavefunctions, where the sampled distributions match expectation (red). For each $n$, $10^5$ samples are generated with $n_b=100$ and $\sigma _\text  {step} = 1.0$, however the sample distribution has little dependence on $\sigma _\text  {step}$.}}{3}{figure.2}\protected@file@percent }
+\newlabel{QHO}{{2}{3}{QHO energy $E_n$ computed using Eq.~\ref {aprox} with random sampling (blue) compared with analytical expectation (red) for a range of $n$. Numerical methods match expectation with negligible error. The right inset shows Metropolis-based sampling (blue) for $3$ QHO wavefunctions, where the sampled distributions match expectation (red). For each $n$, $10^5$ samples are generated with $n_b=100$ and $\sigma _\text {step} = 1.0$, however the sample distribution has little dependence on $\sigma _\text {step}$}{figure.2}{}}
+\newlabel{QHO@cref}{{[figure][2][]2}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}Quantum Harmonic Oscillator}{3}{section*.9}\protected@file@percent }
+\citation{notes}
+\citation{morse1929}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}Hydrogen Atom}{4}{section*.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces $E$ and $\theta $ trajectories for GD (left) and SA (right) are compared to analytical expectations (black dotted lines). The initial $\theta $ is randomly chosen, and for both algorithms $(10^5)^3$ random samples are used. For GD, $\eta = 0.1$, and for SA, $T = 2.0$, $\sigma _\text  {SA}=0.5$. For both algorithms, convergence depends strongly on the paramters selected, however if the minimisation converges, the final result is not significantly dependent to the parameters. SA achieves relative error $10^{-3}$ vs. the expectation, whilst GD achieves $10^{-5}$.}}{4}{figure.3}\protected@file@percent }
+\newlabel{hydrogen}{{3}{4}{$E$ and $\theta $ trajectories for GD (left) and SA (right) are compared to analytical expectations (black dotted lines). The initial $\theta $ is randomly chosen, and for both algorithms $(10^5)^3$ random samples are used. For GD, $\eta = 0.1$, and for SA, $T = 2.0$, $\sigma _\text {SA}=0.5$. For both algorithms, convergence depends strongly on the paramters selected, however if the minimisation converges, the final result is not significantly dependent to the parameters. SA achieves relative error $10^{-3}$ vs. the expectation, whilst GD achieves $10^{-5}$}{figure.3}{}}
+\newlabel{hydrogen@cref}{{[figure][3][]3}{[1][3][]4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces $x-y$ cross-section of randomly sampled $|\psi _0(r)|^2$ for hydrogen. This distribution is spherically symmetric, and a lineout in $x$ at $y=0$ (blue) is in good agreement with the expectation (red) above. This validates the Metropolis-based random sampling in 3D. $(10^7)^3$ samples are generated with $n_b = 500$ and $\sigma _\text  {step} = 0.5$. These values are selected based on the investigation in Fig.~\ref {QHO}.}}{4}{figure.4}\protected@file@percent }
+\newlabel{wf}{{4}{4}{$x-y$ cross-section of randomly sampled $|\psi _0(r)|^2$ for hydrogen. This distribution is spherically symmetric, and a lineout in $x$ at $y=0$ (blue) is in good agreement with the expectation (red) above. This validates the Metropolis-based random sampling in 3D. $(10^7)^3$ samples are generated with $n_b = 500$ and $\sigma _\text {step} = 0.5$. These values are selected based on the investigation in Fig.~\ref {QHO}}{figure.4}{}}
+\newlabel{wf@cref}{{[figure][4][]4}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}H2 Molecule}{4}{section*.11}\protected@file@percent }
+\citation{lsu4621}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Morse potential parameters (Dissociation energy $D_e$, width parameter $a$, equilibrium bond length $R_e$, and hydrogenic groundstate energy $E_H$) for experiment (Exp), gradient descent (GD), and simulated annealing (SA).}}{5}{table.1}\protected@file@percent }
+\newlabel{table}{{I}{5}{Morse potential parameters (Dissociation energy $D_e$, width parameter $a$, equilibrium bond length $R_e$, and hydrogenic groundstate energy $E_H$) for experiment (Exp), gradient descent (GD), and simulated annealing (SA)}{table.1}{}}
+\newlabel{table@cref}{{[table][1][]I}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Conclusion and Outlook}{5}{section*.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Morse potential with experimentally determined parameters (red) compared to fitted paramters for SA (green) and GD (blue), shown in Table~\ref {table}. The $x-z$ cross-section of the H2 molecular wavefunction $|\psi _0(\vec  {R}^{(i)})|^2$ is shown for $R=R_e$ (upper right). Error bars are found from the standard deviation of $10$ independent minimisation runs, for each of which $\vec  {\theta _0}$ is selected randomly. For both algorithms, $(10^4)^6$ random samples are used with similar minimisation parameters as for Fig.~\ref {hydrogen}.}}{5}{figure.5}\protected@file@percent }
+\newlabel{morse}{{5}{5}{Morse potential with experimentally determined parameters (red) compared to fitted paramters for SA (green) and GD (blue), shown in Table~\ref {table}. The $x-z$ cross-section of the H2 molecular wavefunction $|\psi _0(\vec {R}^{(i)})|^2$ is shown for $R=R_e$ (upper right). Error bars are found from the standard deviation of $10$ independent minimisation runs, for each of which $\vec {\theta _0}$ is selected randomly. For both algorithms, $(10^4)^6$ random samples are used with similar minimisation parameters as for Fig.~\ref {hydrogen}}{figure.5}{}}
+\newlabel{morse@cref}{{[figure][5][]5}{[1][5][]5}{}{}{}}
+\citation{ruder2016,park1998systematic}
+\bibdata{mainNotes,refs}
+\bibcite{griffiths2018}{{1}{2018}{{Griffiths\ and\ Schröter}}{{}}}
+\bibcite{notes}{{2}{2025}{{Scott\ and\ Owen}}{{}}}
+\bibcite{foulkes2001}{{3}{2001}{{Foulkes\ \emph  {et~al.}}}{{Foulkes, Mitas, Needs,\ and\ Rajagopal}}}
+\bibcite{metropolis1953}{{4}{1953}{{Metropolis\ \emph  {et~al.}}}{{Metropolis, Rosenbluth, Rosenbluth, Teller,\ and\ Teller}}}
+\bibcite{ruder2016}{{5}{2016}{{Ruder}}{{}}}
+\bibcite{kirkpatrick1983}{{6}{1983}{{Kirkpatrick, Gelatt,\ and\ Vecchi}}{{}}}
+\bibcite{foot2005}{{7}{2005}{{Foot}}{{}}}
+\bibcite{morse1929}{{8}{1929}{{Morse}}{{}}}
+\bibcite{lsu4621}{{9}{2013}{{Rajagopalan}}{{}}}
+\bibcite{park1998systematic}{{10}{1998}{{Park\ and\ Kim}}{{}}}
+\bibstyle{aipnum4-2}
+\citation{REVTEX42Control}
+\citation{aip41Control}
+\newlabel{LastBibItem}{{10}{6}{}{section*.12}{}}
+\newlabel{LastBibItem@cref}{{[section][4][]IV}{[1][6][]6}{}{}{}}
+\newlabel{LastPage}{{}{6}{}{}{}}
+\gdef \@abspage@last{6}
